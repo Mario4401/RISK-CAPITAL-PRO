@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>RISK CAPITAL PRO</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <link rel="manifest" href="manifest.json"/>
+  <meta name="theme-color" content="#0f172a"/>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <img src="assets/logo.svg" class="logo" alt="RISK CAPITAL PRO"/>
+    <div>
+      <h1>RISK CAPITAL PRO</h1>
+      <p class="tagline">Execution before Emotion</p>
+      <p class="rule">The market decides. I execute.</p>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="construction">Construcción</button>
+    <button class="tab" data-tab="calculator">Cálculo</button>
+    <button class="tab" data-tab="checklist">Checklist</button>
+    <button class="tab" data-tab="journal">Diario</button>
+    <button class="tab" data-tab="stats">Stats</button>
+  </nav>
+
+  <main>
+    <section id="construction" class="panel active">
+      <h2>Construcción de posición</h2>
+      <div class="quality" id="qualityBox">Calidad: —</div>
+
+      <div class="grid">
+        <label>Ticker<input id="cTicker" placeholder="SATS"/></label>
+        <label>Tipo
+          <select id="cSide">
+            <option value="long">Long</option>
+            <option value="short">Short</option>
+          </select>
+        </label>
+        <label>Entrada base<input id="cEntry" type="number" step="0.01"/></label>
+        <label>Stop<input id="cStop" type="number" step="0.01"/></label>
+        <label>Capital máximo<input id="cMaxCapital" type="number" step="0.01" value="2500"/></label>
+        <label>Riesgo máximo<input id="cMaxRisk" type="number" step="0.01" value="75"/></label>
+      </div>
+
+      <div class="grid">
+        <label>R1<input id="cR1" type="number" step="0.01"/></label>
+        <label>R2<input id="cR2" type="number" step="0.01"/></label>
+        <label>R3<input id="cR3" type="number" step="0.01"/></label>
+      </div>
+
+      <div class="btn-row">
+        <button class="secondary" id="calcRTargets">Calcular R1/R2/R3</button>
+        <button class="secondary" id="optimizeEntries">Optimizar construcción</button>
+        <button class="ghost" id="resetPercents">Restablecer 40/35/25</button>
+      </div>
+
+      <h3>Entradas parciales</h3>
+      <div class="entry-card">
+        <h4>Entrada 1</h4>
+        <div class="grid">
+          <label>Precio<input id="e1Price" type="number" step="0.01"/></label>
+          <label>% riesgo<input id="e1Pct" type="number" step="1" value="40"/></label>
+          <label>Riesgo €/$<input id="e1Risk" readonly/></label>
+          <label>Acciones<input id="e1Shares" readonly/></label>
+          <label>Capital<input id="e1Capital" readonly/></label>
+        </div>
+      </div>
+
+      <div class="entry-card">
+        <h4>Entrada 2</h4>
+        <div class="grid">
+          <label>Precio<input id="e2Price" type="number" step="0.01"/></label>
+          <label>% riesgo<input id="e2Pct" type="number" step="1" value="35"/></label>
+          <label>Riesgo €/$<input id="e2Risk" readonly/></label>
+          <label>Acciones<input id="e2Shares" readonly/></label>
+          <label>Capital<input id="e2Capital" readonly/></label>
+        </div>
+      </div>
+
+      <div class="entry-card">
+        <h4>Entrada 3</h4>
+        <div class="grid">
+          <label>Precio<input id="e3Price" type="number" step="0.01"/></label>
+          <label>% riesgo<input id="e3Pct" type="number" step="1" value="25"/></label>
+          <label>Riesgo €/$<input id="e3Risk" readonly/></label>
+          <label>Acciones<input id="e3Shares" readonly/></label>
+          <label>Capital<input id="e3Capital" readonly/></label>
+        </div>
+      </div>
+
+      <div class="summary">
+        <div><span>Acciones totales</span><b id="sumShares">—</b></div>
+        <div><span>Capital usado</span><b id="sumCapital">—</b></div>
+        <div><span>Capital restante</span><b id="sumRemainingCapital">—</b></div>
+        <div><span>Riesgo usado</span><b id="sumRisk">—</b></div>
+        <div><span>Riesgo restante</span><b id="sumRemainingRisk">—</b></div>
+        <div><span>Precio medio</span><b id="sumAvgPrice">—</b></div>
+        <div><span>R a R1</span><b id="sumR1">—</b></div>
+        <div><span>R a R2</span><b id="sumR2">—</b></div>
+        <div><span>R a R3</span><b id="sumR3">—</b></div>
+      </div>
+
+      <div class="btn-row">
+        <button class="primary" id="freezePlan">Congelar plan</button>
+        <button class="primary" id="saveFromConstruction">Guardar operación abierta</button>
+      </div>
+      <p class="small" id="frozenInfo"></p>
+    </section>
+
+    <section id="calculator" class="panel">
+      <h2>Cálculo rápido</h2>
+      <div class="grid">
+        <label>Ticker<input id="qTicker"/></label>
+        <label>Tipo
+          <select id="qSide">
+            <option value="long">Long</option>
+            <option value="short">Short</option>
+          </select>
+        </label>
+        <label>Entrada<input id="qEntry" type="number" step="0.01"/></label>
+        <label>Stop<input id="qStop" type="number" step="0.01"/></label>
+        <label>Target<input id="qTarget" type="number" step="0.01"/></label>
+        <label>Riesgo máximo<input id="qRisk" type="number" step="0.01" value="75"/></label>
+        <label>Capital máximo<input id="qCapital" type="number" step="0.01" value="2500"/></label>
+      </div>
+      <button class="primary" id="quickCalc">Calcular</button>
+      <div class="summary">
+        <div><span>Riesgo/acción</span><b id="qRiskShare">—</b></div>
+        <div><span>% stop</span><b id="qStopPct">—</b></div>
+        <div><span>Acciones</span><b id="qShares">—</b></div>
+        <div><span>Capital</span><b id="qCapitalUsed">—</b></div>
+        <div><span>Pérdida real</span><b id="qRealLoss">—</b></div>
+        <div><span>R/R</span><b id="qRR">—</b></div>
+      </div>
+    </section>
+
+    <section id="checklist" class="panel">
+      <h2>Checklist</h2>
+      <p class="small">Si falla un punto crítico, no hay operación.</p>
+      <div id="checkItems"></div>
+      <button class="secondary" id="evalChecklist">Evaluar checklist</button>
+      <div id="checkResult" class="result"></div>
+    </section>
+
+    <section id="journal" class="panel">
+      <h2>Diario</h2>
+
+      <div id="editBox" class="edit-box hidden">
+        <h3 id="editTitle">Editar operación</h3>
+        <input type="hidden" id="editId"/>
+        <label>Estado
+          <select id="editStatus">
+            <option value="Abierta">Abierta</option>
+            <option value="Cerrada">Cerrada</option>
+          </select>
+        </label>
+        <label>Precio de salida<input id="editExit" type="number" step="0.01"/></label>
+        <label>Resultado R<input id="editResultR" type="number" step="0.01"/></label>
+        <p class="small" id="editRInfo"></p>
+        <label>Error de ejecución
+          <select id="editExecError">
+            <option value="No">No</option>
+            <option value="Sí">Sí</option>
+          </select>
+        </label>
+        <label>Notas<textarea id="editNotes"></textarea></label>
+        <div class="btn-row">
+          <button class="primary" id="saveEdit">Guardar cambios</button>
+          <button class="ghost" id="cancelEdit">Cancelar</button>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="secondary" id="exportAll">Exportar todo CSV</button>
+        <button class="secondary" id="exportClosed">Exportar cerradas CSV</button>
+      </div>
+      <div class="btn-row">
+        <button class="danger" id="clearAll">Borrar todo</button>
+        <button class="danger" id="clearClosed">Borrar cerradas</button>
+      </div>
+      <div class="btn-row">
+        <button class="secondary" id="backupExport">Exportar base de datos JSON</button>
+        <label class="import-label">Importar JSON<input id="backupImport" type="file" accept="application/json"/></label>
+      </div>
+
+      <div id="journalTable"></div>
+    </section>
+
+    <section id="stats" class="panel">
+      <h2>Estadísticas</h2>
+      <div id="statsBox" class="summary"></div>
+    </section>
+  </main>
+
+  <footer>RISK CAPITAL PRO · v4.0.0</footer>
+</div>
+
+<script src="js/storage.js"></script>
+<script src="js/calculations.js"></script>
+<script src="js/sync.js"></script>
+<script src="js/construction.js"></script>
+<script src="js/calculator.js"></script>
+<script src="js/checklist.js"></script>
+<script src="js/journal.js"></script>
+<script src="js/stats.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

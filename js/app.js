@@ -1,0 +1,29 @@
+function showPanel(id){
+  document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t.dataset.tab===id));
+  if(id==="journal")renderJournal();
+  if(id==="stats")renderStats();
+}
+document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>showPanel(t.dataset.tab)));
+["cTicker","cSide","cEntry","cStop","cMaxCapital","cMaxRisk","cR1","cR2","cR3","e1Price","e1Pct","e2Price","e2Pct","e3Price","e3Pct"].forEach(id=>document.getElementById(id).addEventListener("input",recalcConstruction));
+["qTicker","qSide","qEntry","qStop","qTarget","qRisk","qCapital"].forEach(id=>document.getElementById(id).addEventListener("input",syncToConstructionFromQuick));
+calcRTargets.addEventListener("click",calcRTargetsFn);
+optimizeEntries.addEventListener("click",optimizeEntriesFn);
+resetPercents.addEventListener("click",resetPercentsFn);
+freezePlan.addEventListener("click",freezePlanFn);
+saveFromConstruction.addEventListener("click",saveFromConstructionFn);
+quickCalc.addEventListener("click",quickCalculate);
+evalChecklist.addEventListener("click",evalChecklistFn);
+editExit.addEventListener("input",updateEditR);
+saveEdit.addEventListener("click",saveEditFn);
+cancelEdit.addEventListener("click",()=>editBox.classList.add("hidden"));
+exportAll.addEventListener("click",()=>exportCSV("all"));
+exportClosed.addEventListener("click",()=>exportCSV("closed"));
+clearAll.addEventListener("click",clearAllFn);
+clearClosed.addEventListener("click",clearClosedFn);
+backupExport.addEventListener("click",exportDB);
+backupImport.addEventListener("change",e=>{if(e.target.files[0])importDBFile(e.target.files[0]);});
+renderChecklist();
+recalcConstruction();
+if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{});}
